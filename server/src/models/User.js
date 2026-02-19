@@ -17,13 +17,13 @@ const userSchema = new mongoose.Schema(
 
     role: {
       type: String,
-      enum: ["student", "recruiter"], // ✅ FIXED
-      default: "student",             // ✅ FIXED
+      enum: ["candidate", "recruiter"], // ✅ FIXED
+      required: true, // ✅ FIXED
     },
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 module.exports = mongoose.model("User", userSchema);

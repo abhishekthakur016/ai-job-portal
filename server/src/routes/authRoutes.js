@@ -11,21 +11,19 @@ const User = require("../models/User");
 // ================================
 router.post("/register", async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, role } = req.body;
 
-    // check user exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ message: "User already exists" });
     }
 
-    // hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // create user
     const user = await User.create({
       email,
       password: hashedPassword,
+      role,
     });
 
     res.status(201).json({ message: "User registered successfully" });
@@ -39,32 +37,32 @@ router.post("/register", async (req, res) => {
 // 🟢 LOGIN
 // POST /login
 // ================================
-router.post("/login", async (req, res) => {
+app.post("/register", async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, role } = req.body; // 🔥 ADD ROLE
 
-    // check user
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(401).json({ message: "Invalid email or password" });
+    if (!email || !password || !role) {
+      return res
+        .status(400)
+        .json({ message: "Email, password & role required" });
     }
 
-    // check password
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(401).json({ message: "Invalid email or password" });
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ message: "User already exists" });
     }
 
-    // generate token
-    const token = jwt.sign(
-      { email: user.email, id: user._id },
-      "mysupersecretkey",
-      { expiresIn: "1d" }
-    );
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-    res.json({ token, message: "Login successful" });
+    await User.create({
+      email,
+      password: hashedPassword,
+      role, // 🔥 SAVE ROLE
+    });
+
+    res.status(201).json({ message: "User registered successfully" });
   } catch (error) {
-    console.error("LOGIN ERROR 👉", error);
+    console.error("REGISTER ERROR 👉", error);
     res.status(500).json({ message: "Server error" });
   }
 });
